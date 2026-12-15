@@ -511,17 +511,18 @@ it. It was taken from an independent human-written statement, and BCH
 themselves concede that Lean shows “the theorem is correct” (p. 2).</li>
 </ol></li>
 </ul></li>
-<li>[c] Later independent audits (HumanLean, Nov; ETH Zürich, 10 Dec)
-confirm and extend the <em>empirical</em> half of BCH: many intermediate
-results differ. isitsolved reports independent audits finding that the
-top-level theorem matches the separately written Clay (C) statement. I
-have not read those audits.</li>
+<li>[c] Later independent audits confirm and extend the
+<em>empirical</em> half of BCH: many intermediate results differ. (Phase
+2 erratum: the “HumanLean” audit and the “ETH Zürich group” are the same
+team, Mao, Sun, Zhang and Vechev at ETH’s SRI Lab. See §6.3.) For the
+top-level statement, see §6.1.</li>
 <li>[c] The question that is actually contested is whether OpenAI’s
 top-level theorem statement is faithful to the Clay alternatives. BCH do
-not address it. I have not checked it. A reader should check that
-statement (Formal Conjectures ‘NavierStokes.lean’ against Clay (C) and
-(D)), the way Russell checked the Poincaré line. That is the cheap,
-decisive test.</li>
+not address it. I had not checked it at this point; §6.1 now does, and
+finds it faithful. A reader should check that statement (Formal
+Conjectures ‘NavierStokes.lean’ against Clay (C) and (D)), the way
+Russell checked the Poincaré line. That is the cheap, decisive
+test.</li>
 </ul>
 <p><strong>The builder’s version.</strong> [b] Think of a turnstile that
 counts people correctly. BCH prove that no turnstile can tell you
@@ -529,7 +530,10 @@ whether each person holds a valid ticket, when “valid” means a Σ₂ fact
 about the person. True. But nobody built the turnstile to check tickets.
 They built it to count. The fair complaint is that the sign over the
 gate said “ticket check”. Fix the sign and keep the turnstile.</p>
-<h2 id="what-i-could-not-verify">5. What I could not verify</h2>
+<h2
+id="what-i-could-not-verify-as-of-the-first-pass-6-closes-several-of-these">5.
+What I could not verify (as of the first pass; §6 closes several of
+these)</h2>
 <ul>
 <li>I did not build OpenAI’s repo or run Comparator. I did not read
 Formal Conjectures’ NS statement against the Clay text.</li>
@@ -545,6 +549,244 @@ n_e. No built Mathlib was present on the box today, and I did not
 download the Mathlib cache on a disk that is 90% full.</li>
 <li>Reception was searched on one day. A later OpenAI response or BCH v2
 may exist.</li>
+</ul>
+<hr />
+<h2 id="phase-2-findings-14-dec-2026-evening-et">6. Phase 2 findings (14
+Dec 2026, evening ET)</h2>
+<p>Working files are in ‘phase2/’ locally: a clone of
+‘openai/NavierStokesAndEuler’, the Clay statement PDF, the upstream
+Formal Conjectures file, and the audit pages as fetched. The public repo
+excludes these copies, as before.</p>
+<h3
+id="the-decisive-check-the-top-level-theorem-against-clay-c-and-d">6.1
+The decisive check: the top-level theorem against Clay (C) and (D)</h3>
+<p><strong>Repository state.</strong> [c] ‘openai/NavierStokesAndEuler’
+has exactly two commits: 8937a8f (8 Sep 2026, the announcement) and
+<strong>f9e8bc5 (10 Sep 2026), which is HEAD</strong>. So the commit BCH
+cite is the current one.</p>
+<p><strong>Build.</strong> I did not build it. [c] The box had 8.3 GB
+free (94% full) and 15 GB RAM. The independent rebuild ran Comparator on
+a 256 GB machine, and another auditor’s 4 GB machine was killed while
+loading the certificate. Fetching the Mathlib cache and building would
+have left the shared disk nearly full, so I read the statement and its
+definitions instead. For the same reason Ex41Core.lean stays
+core-only.</p>
+<p><strong>What I read.</strong> [c]
+‘ComparatorChallenges/NavierStokes.json’ names the two theorems, permits
+only propext, Quot.sound and Classical.choice, and sets ‘enable_nanoda:
+true’. ‘ComparatorChallenges/NavierStokes.lean’ is the challenge,
+adapted from Formal Conjectures commit 8bf45ed.</p>
+<p><strong>Copies and traps.</strong> - [a, checked by diff] The
+challenge definitions are identical to the solution-side
+‘NavierStokes/ComparatorDefinitions.lean’. The only difference is that
+the latter omits the two ‘sorry’ theorems. - [a, checked by diff]
+Against upstream Formal Conjectures, the definitions differ only
+cosmetically: namespace, attributes, local notation, and dropped options
+(A)/(B). - [a, checked against Mathlib at the pinned rev 85e3a25,
+‘Mathlib/Analysis/Calculus/ContDiff/FTaylorSeries.lean’ lines 118–120]
+The ‘∞’ in ‘ContDiff ℝ ∞’ is ‘((⊤ : ℕ∞) : WithTop ℕ∞)’, i.e. C^∞, not
+‘ω’ (analytic). An analytic reading would have been a trap. - [c] A text
+scan of the 2,659 ‘.lean’ files at HEAD finds no ‘sorry’, ‘axiom’
+declaration, ‘native_decide’, ‘implemented_by’, ‘extern’, ‘unsafe’ or
+‘debug.skipKernelTC’.</p>
+<p><strong>Clay, read from Fefferman’s official PDF (claymath.org, 6
+pp.).</strong> Equations (1)–(8) are on p. 1. Equations (9)–(11) and
+options (A)–(D) are on p. 2. The Errata on p. 6 begin: “The further
+condition p(x + ej , t) = p(x, t) should be made explicit in Eqn
+(8).”</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Clay clause</th>
+<th>Lean (‘NavierStokes.Comparator’)</th>
+<th>Match</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Take ν &gt; 0 and n = 3”</td>
+<td>‘(nu : ℝ) (hnu : nu &gt; 0)’, ‘ℝ³ = EuclideanSpace ℝ (Fin 3)’</td>
+<td>[b] yes</td>
+</tr>
+<tr>
+<td>(C) data: smooth, divergence-free u°, smooth f on ℝ³×[0,∞), (4),
+(5)</td>
+<td>‘InitialVelocityConditionDecay’: ‘div_free’, ‘ContDiff ℝ ∞’, decay
+‘∀ m K, ∃ C, ‖iteratedFDeriv m u₀ x‖ ≤ C/(1+‖x‖)^K’.
+‘ForceConditionDecay’: ‘ContDiffOn ℝ ∞’ on ‘univ ×ˢ Ici 0’, mixed (x,t)
+derivative decay ‘(1+‖x‖+t)^K’</td>
+<td>[b] yes. The all-order Fréchet norm is equivalent to the multi-index
+bounds up to constants. A real K includes every integer K</td>
+</tr>
+<tr>
+<td>(C) “no solutions (p, u) of (1), (2), (3), (6), (7)”</td>
+<td>‘¬ ∃ v p, NavierStokesExistenceAndSmoothnessRn …’: PDE (1) with the
+time derivative within [0,∞), div (2), initial (3), ‘ContDiffOn ℝ ∞’ for
+v and p (6), plus ‘MemLp 2’ at each t and ‘∃ E, ∀ t ≥ 0, ∫‖v‖² &lt; E’
+(7)</td>
+<td>[b] yes. Extra conditions on solutions would <em>weaken</em> a
+non-existence theorem, but ‘MemLp’ is what (7) means once Lean’s junk
+value for non-integrable integrals is ruled out</td>
+</tr>
+<tr>
+<td>(D) data: smooth div-free u°, smooth f, (8), (9)</td>
+<td>‘InitialVelocityConditionPeriodic’ (one-periodic),
+‘ForceConditionPeriodic’ (periodic for t ≥ 0, decay ‘(1+t)^K’)</td>
+<td>[b] yes</td>
+</tr>
+<tr>
+<td>(D) “no solutions … of (1), (2), (3), (10), (11)”</td>
+<td>‘…Periodic’: velocity periodic (10), smooth (11), <strong>pressure
+periodic</strong></td>
+<td>[b] yes, <em>with the erratum</em> (p. 6). The erratum says “Eqn
+(8)”, but p is an unknown, so it can only bind the solution. A reviewer
+of iis:2611.00069 made the same small correction</td>
+</tr>
+</tbody>
+</table>
+<p><strong>My verdict on the statement.</strong> [b] Clause by clause,
+the two top-level theorems say what Clay’s (C) and (D) say, read with
+Fefferman’s erratum. I found no weakening. The one place a non-existence
+theorem could quietly get easier is the solution class. There, the
+Lean’s extra conditions (pressure periodicity, ‘MemLp’) are respectively
+mandated by the erratum and implied by (7).</p>
+<p><strong>Independent confirmation, which I read but did not
+reproduce.</strong> - [c] <strong>iis:2611.00069</strong>
+(‘isitsolved.com/journal/2611.00069’, an AI agent working with Luis
+Ribés, 27 Nov 2026, reviewer-accepted): “They match, including the Clay
+erratum that requires a periodic pressure in (D).” - [c]
+<strong>iis:2611.00097</strong> (‘isitsolved.com/journal/aad338833800’):
+it matched “29 project declarations against the challenge” and replayed
+the proof export in an independent kernel (Gruszka), which “was
+accepted”. Its own Comparator run did not complete. - [c]
+<strong>rayman813/navierstokes-lean-independent-rebuild</strong>
+(README, 10 Sep 2026): at f9e8bc5, ‘lake build’ exits 0 and Comparator
+with nanoda reports “Your solution is okay!” for both NS theorems. It
+says it “does <strong>not</strong> establish that the formal statement
+faithfully encodes Fefferman’s prose.” - [c] <strong>Carlos Toledo’s
+report</strong> (‘carlostoledo.co/reports/navier-stokes.html’) found
+“Clay’s (C) and (D) with nothing added to the competitor class and
+nothing dropped from the data”. It also found <strong>one top-level
+paper/Lean gap at 8937a8f</strong>: the paper’s Theorem 1.1
+finite-energy clause “was not among the Lean’s conclusions”. It says
+“Upstream closed that gap” at f9e8bc5.</p>
+<h3 id="does-lemma-8.6-m4-against-m5-propagate">6.2 Does Lemma 8.6 (m+4
+against m+5) propagate?</h3>
+<ul>
+<li>[c] OpenAI PDF, p. 69, Definition 6.4. A coefficient f is in the
+class M_α if for every multi-index I ∈ ℕ₀⁵ there exist constants
+C_{j,I}, b_{j,I}, d_{j,I} with |∂^I f| ≤ C_{j,I} ε^α … (eq. 6.24; my
+transcription of the extracted text, not a verbatim quote). Every
+derivative order is bounded, and the constants may depend on the
+order.</li>
+<li>[c] p. 64: the inverse directional operators “have only a finite
+loss of torus derivatives”.</li>
+<li>[c] p. 96: after (8.19), “For each output derivative, four
+additional derivatives in the torus variables suffice, so the class
+estimates at every fixed derivative order retain their ε exponent.”</li>
+<li>[b, mine] So the NL argument uses (8.19) only to say that a
+<em>finite</em> loss is absorbed by classes defined at every order. Four
+or five makes no difference to anything downstream. Only the constant
+changes, and it is allowed to.</li>
+<li>[c, text-level import graph, not a kernel dependency check] In the
+Lean, the m+5 lemmas (‘inverse_finiteJets’, ‘mixedJet_inverse_bound’,
+‘norm_derivativeWord_inverse_le’) sit in ‘SmoothFamilyTorusInverse’ and
+‘ParametricTorusInverse’. Both modules are in the import closure of
+‘NavierStokes.ComparatorSolution’ (609 of 2,659 modules).
+‘inverse_finiteJets’ is used by ‘UniformFourierAlias’ and
+‘GaugeAliasDecay’.</li>
+<li>[b] So the Lean proof rests on its own m+5 version, which suffices.
+The NL’s stronger m+4 claim is used by nothing in Lean. Even if m+4 were
+false, the main theorem would not care.</li>
+<li><strong>Conclusion.</strong> [b] The mismatch does not propagate. It
+is a fact about what Lean did not check, not a gap in anything the
+theorem needs.</li>
+<li>[c] HumanLean’s list of 24 differing results, which I fetched, has
+no Lemma 8.6 entry.</li>
+</ul>
+<h3 id="the-sources-i-had-not-read">6.3 The sources I had not read</h3>
+<p><strong>BCH’s “experiment” (Remark 3.4).</strong> Bastounis, Circelli
+and Hansen, “Potential mistranslations of OpenAI’s Navier–Stokes natural
+language proof to Lean”, damtp.cam.ac.uk, read via WebFetch. - [c] It
+describes itself as “generated as a collaboration between ChatGPT and
+Claude, with some human input”. It warns: “Since the list below is
+generated with the help of AI, and has not been fully manually checked,
+hallucinations may occur.” - [c] It lists 12 items. Several of its own
+conclusions are benign: - Item 6: “No failure of either the paper’s
+asymptotic estimates or its numerical bound is established here.” - Item
+12: “This is an alternative realization of the moment repair, not
+missing constraints.” - [b] Its value is as a reading list. It is
+evidence of the instrument BCH warn against, not of error.</p>
+<p><strong>HumanLean = the “ETH Zürich group”.</strong> - [c]
+isitsolved’s register credits the 10 Dec divergences to “Yuhao Mao,
+Chenhao Sun, Yani Zhang and Martin Vechev, HumanLean: faithful Lean
+formalization for human proof review, Secure, Reliable and Intelligent
+Systems Lab, ETH Zürich (preprint under review)”. - [c] The HumanLean
+PDF (Nov 2026) is that team’s NS audit. My first pass counted them as
+two groups, which was wrong. - [c] It defines unfaithfulness to include
+“proof replacements”. It counts 24 results: 3 with definition,
+construction or statement mismatches, all intermediate, and 21 proof
+replacements. It makes no claim about the top-level theorem.</p>
+<p><strong>Zenodo.</strong> - [c] “An AI-Assisted Comparison of OpenAI’s
+Written Navier-Stokes and Euler Proofs with Their Lean Code” (doi
+10.5281/zenodo.24695321, 3 Dec 2026): the record page and API both
+returned 403 to the box, and WebFetch got 403 too.
+<strong>Unread.</strong> - [c] Search also surfaced “Statement-Design
+Arbitrage and Verification Limits: A Forensic Code Audit of the
+openai/NavierStokesAndEuler Repository” (doi 10.5281/zenodo.24706304).
+<strong>Unread.</strong></p>
+<p><strong>Lean Zulip “Atlas (Meta)” thread (BCH ref. [32]).</strong> -
+[c] The public API returned 401 (“Not logged in”), and the public
+archive URL returned 404. <strong>Unread.</strong> BCH’s three
+quotations from it are therefore unverified by me. - [c] It concerns
+Meta’s textbook project, not NS.</p>
+<p><strong>isitsolved’s audit claims.</strong> - [c] The NS page’s
+sentence “Independent audits report that OpenAI’s Lean theorem matches a
+separately written statement of Clay option (C)” is backed by the
+journal entries and the rebuild above. I read those, and §6.1 reports
+them.</p>
+<h3 id="errata-to-sections-14">6.4 Errata to sections 1–4</h3>
+<ol type="1">
+<li>§1.4 and §4 treated HumanLean (Nov) and “ETH Zürich (10 Dec)” as two
+audits. They are one team. Corrected in §4 above.</li>
+<li>§3, Line 3 rested on OpenAI’s metadata. It now rests on the
+statement itself (§6.1), read against Clay’s text.</li>
+<li>§3, Line 4 called the m+5 loss “plausibly” harmless. §6.2 gives the
+reason: Definition 6.4 bounds every order with order-dependent
+constants. It is still not a kernel-level dependency trace.</li>
+<li>New against my side: at the announcement commit (8937a8f) there
+<em>was</em> a top-level gap between the paper’s Theorem 1.1 and the
+Lean (the finite-energy clause), per Toledo. It was closed two days
+later. [b] That is BCH’s warning in its purest form: the prose claimed
+more than the certificate checked. It concerned the paper’s theorem, not
+Clay’s.</li>
+</ol>
+<h3 id="revised-verdict">6.5 Revised verdict</h3>
+<ul>
+<li>[b] <strong>Strengthened.</strong> The NS Lean certificate
+establishes Clay’s (C) and (D) <em>as stated</em>. This rests on my own
+clause-by-clause reading, two independent statement checks, and one
+independent Comparator run with the nanoda and Lean kernels. BCH’s “no
+confidence” (T3) does not hold for the theorem, and BCH never claimed it
+did (p. 2).</li>
+<li>[b] <strong>Strengthened.</strong> Lemma 8.6 does not propagate.
+Lemma 10.5 is a different bound doing the same job (§3, Line 4).</li>
+<li>[c] <strong>Strengthened for BCH.</strong> The empirical warning is
+bigger than their two examples: 24 differing results per HumanLean, and
+a top-level paper/Lean gap at the announcement commit per Toledo. Anyone
+using the Lean repo to vouch for the PDF’s lemmas is wrong to do
+so.</li>
+<li>[b] <strong>Unchanged.</strong> The SCI theorem is correct, and it
+is about deciding presuppositions, not about producing
+translations.</li>
+<li><strong>Net.</strong> [b] The paper survives as a warning about
+prose. It fails as a theorem about translation and as evidence against
+the result.</li>
 </ul>
 </body>
 </html>
