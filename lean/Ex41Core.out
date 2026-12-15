@@ -1,0 +1,3 @@
+'MinskyEx41.ex41_conditional' depends on axioms: [propext, Quot.sound]
+'MinskyEx41.russell_iff_presupposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MinskyEx41.russell_instance_false' depends on axioms: [propext, Classical.choice, Quot.sound]
